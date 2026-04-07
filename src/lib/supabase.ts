@@ -1,8 +1,12 @@
 import { createClient } from '@supabase/supabase-js';
 
 
-const supabaseUrl = "https://xgxjmanhuxloskhikicf.supabase.co";
-const supabaseAnonKey = "integracion-local-albert-grupo-12"; 
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://xgxjmanhuxloskhikicf.supabase.co';
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+if (!supabaseAnonKey) {
+  throw new Error('Missing VITE_SUPABASE_ANON_KEY environment variable');
+}
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
