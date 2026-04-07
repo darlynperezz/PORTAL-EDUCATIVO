@@ -89,7 +89,7 @@ export default function CourseView() {
       // Upload file if selected
       if (submissionFile) {
         const fileName = `${user.id}/${selectedAssignment.id}/${Date.now()}_${submissionFile.name}`;
-        const { data, error } = await supabase.storage
+        const { error } = await supabase.storage
           .from('submissions')
           .upload(fileName, submissionFile);
 
