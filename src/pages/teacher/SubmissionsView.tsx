@@ -8,7 +8,7 @@ import Modal from '../../components/ui/Modal';
 import Input from '../../components/ui/Input';
 import Textarea from '../../components/ui/Textarea';
 import Loading from '../../components/ui/Loading';
-import { ArrowLeft, CheckCircle, Clock, FileText } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Clock, FileText, Download } from 'lucide-react';
 
 export default function SubmissionsView() {
   const { assignmentId } = useParams();
@@ -177,8 +177,9 @@ export default function SubmissionsView() {
                           href={submission.file_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-sm text-blue-600 hover:text-blue-700 mt-2 inline-block"
+                          className="flex items-center gap-2 text-sm text-blue-600 hover:text-blue-700 mt-3 p-2 bg-blue-50 rounded hover:bg-blue-100 transition-colors inline-flex"
                         >
+                          <Download className="w-4 h-4" />
                           View attached file
                         </a>
                       )}

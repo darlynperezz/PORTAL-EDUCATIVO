@@ -8,7 +8,7 @@ import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import Textarea from '../../components/ui/Textarea';
 import Loading from '../../components/ui/Loading';
-import { ArrowLeft, FileText, BookOpen, Calendar, CheckCircle, Clock } from 'lucide-react';
+import { ArrowLeft, FileText, BookOpen, Calendar, CheckCircle, Clock, Upload, X, Download } from 'lucide-react';
 
 export default function CourseView() {
   const { courseId } = useParams();
@@ -22,6 +22,8 @@ export default function CourseView() {
   const [showSubmissionModal, setShowSubmissionModal] = useState(false);
   const [selectedAssignment, setSelectedAssignment] = useState<Assignment | null>(null);
   const [submissionContent, setSubmissionContent] = useState('');
+  const [submissionFile, setSubmissionFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
 
   useEffect(() => {
     loadData();
@@ -71,6 +73,7 @@ export default function CourseView() {
     const existingSubmission = getSubmission(assignment.id);
     setSelectedAssignment(assignment);
     setSubmissionContent(existingSubmission?.content || '');
+    setSubmissionFile(null);
     setShowSubmissionModal(true);
   };
 
@@ -80,24 +83,45 @@ export default function CourseView() {
     const existingSubmission = getSubmission(selectedAssignment.id);
 
     try {
+      setUploading(true);
+      let fileUrl: string | undefined;
+
+      // Upload file if selected
+      if (submissionFile) {
+        const fileName = `${user.id}/${selectedAssignment.id}/${Date.now()}_${submissionFile.name}`;
+        const { data, error } = await supabase.storage
+          .from('submissions')
+          .upload(fileName, submissionFile);
+
+        if (error) throw error;
+        fileUrl = supabase.storage.from('submissions').getPublicUrl(fileName).data.publicUrl;
+      }
+
       if (existingSubmission) {
         await supabase
           .from('submissions')
-          .update({ content: submissionContent })
+          .update({
+            content: submissionContent,
+            ...(fileUrl && { file_url: fileUrl }),
+          })
           .eq('id', existingSubmission.id);
       } else {
         await supabase.from('submissions').insert({
           assignment_id: selectedAssignment.id,
           student_id: user.id,
           content: submissionContent,
+          ...(fileUrl && { file_url: fileUrl }),
         });
       }
 
       setShowSubmissionModal(false);
       setSubmissionContent('');
+      setSubmissionFile(null);
       loadData();
     } catch (error: any) {
       alert(error.message);
+    } finally {
+      setUploading(false);
     }
   };
 
@@ -202,6 +226,20 @@ export default function CourseView() {
                           </div>
                         )}
 
+                        {submission?.file_url && (
+                          <div className="mb-3">
+                            <a
+                              href={submission.file_url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center gap-2 text-xs text-blue-600 hover:text-blue-700 p-2 bg-blue-50 rounded hover:bg-blue-100 transition-colors inline-flex"
+                            >
+                              <Download className="w-3 h-3" />
+                              View your submission file
+                            </a>
+                          </div>
+                        )}
+
                         {!isPastDue && (
                           <Button
                             size="sm"
@@ -280,20 +318,58 @@ export default function CourseView() {
             value={submissionContent}
             onChange={(e) => setSubmissionContent(e.target.value)}
             placeholder="Enter your assignment submission here..."
-            rows={8}
-            required
+            rows={6}
           />
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Attach File (Optional)
+            </label>
+            {submissionFile ? (
+              <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-blue-600" />
+                  <span className="text-sm text-blue-900">{submissionFile.name}</span>
+                </div>
+                <button
+                  onClick={() => setSubmissionFile(null)}
+                  className="text-blue-600 hover:text-blue-700"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            ) : (
+              <label className="flex items-center justify-center gap-2 p-4 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:border-gray-400 transition-colors">
+                <Upload className="w-4 h-4 text-gray-600" />
+                <span className="text-sm text-gray-600">Click to upload a file</span>
+                <input
+                  type="file"
+                  className="hidden"
+                  onChange={(e) => {
+                    if (e.target.files?.[0]) {
+                      setSubmissionFile(e.target.files[0]);
+                    }
+                  }}
+                />
+              </label>
+            )}
+          </div>
 
           <div className="flex gap-3 pt-4">
             <Button
               variant="secondary"
               onClick={() => setShowSubmissionModal(false)}
               className="flex-1"
+              disabled={uploading}
             >
               Cancel
             </Button>
-            <Button onClick={handleSubmit} className="flex-1">
-              Submit
+            <Button 
+              onClick={handleSubmit} 
+              className="flex-1"
+              disabled={uploading}
+            >
+              {uploading ? 'Uploading...' : 'Submit'}
             </Button>
           </div>
         </div>
