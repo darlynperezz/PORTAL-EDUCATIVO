@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 
-const supabaseUrl = "https://shinier-ellan-unbundled.ngrok-free.dev";
+const supabaseUrl = "https://xqjjmanhuxloskhikicf.supabase.co";
 const supabaseAnonKey = "integracion-local-albert-grupo-12"; 
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
