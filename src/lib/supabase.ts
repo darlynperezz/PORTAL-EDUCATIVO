@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 
 
-const supabaseUrl = "https://xqjjmanhuxloskhikicf.supabase.co";
+const supabaseUrl = "https://xgxjmanhuxloskhikicf.supabase.co";
 const supabaseAnonKey = "integracion-local-albert-grupo-12"; 
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey);
